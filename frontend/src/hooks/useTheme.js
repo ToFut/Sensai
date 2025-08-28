@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 const availableThemes = {
   default: "Default",
   light: "Light",
+  discord: "Discord Dark",
 };
 
 /**
@@ -26,6 +27,7 @@ export function useTheme() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     document.body.classList.toggle("light", theme === "light");
+    document.body.classList.toggle("discord", theme === "discord");
     localStorage.setItem("theme", theme);
     window.dispatchEvent(new Event(REFETCH_LOGO_EVENT));
   }, [theme]);

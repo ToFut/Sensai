@@ -12,7 +12,7 @@ generator client {
 // }
 datasource db {
   provider = "sqlite"
-  url      = "file:../storage/anythingllm.db"
+  url      = "file:../storage/futurix-native-llc.db"
 }
 
 model api_keys {
@@ -159,14 +159,25 @@ model workspace_threads {
   slug                   String                   @unique
   workspace_id           Int
   user_id                Int?
+  thread_type            String                   @default("personal")
+  ai_role                String                   @default("assistant")
+  ai_moderator_config    Json?
+  is_shared              Boolean                  @default(false)
+  share_token            String?                  @unique
+  created_by_ai          Boolean                  @default(false)
   createdAt              DateTime                 @default(now())
   lastUpdatedAt          DateTime                 @default(now())
   workspace              workspaces               @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
   user                   users?                   @relation(fields: [user_id], references: [id], onDelete: Cascade)
   workspace_parsed_files workspace_parsed_files[]
+  thread_participants    thread_participants[]
+  collaborative_messages collaborative_messages[]
+  ai_moderation_actions  ai_moderation_actions[]
 
   @@index([workspace_id])
   @@index([user_id])
+  @@index([thread_type])
+  @@index([share_token])
 }
 
 model workspace_suggested_messages {
@@ -390,4 +401,74 @@ model workspace_parsed_files {
 
   @@index([workspaceId])
   @@index([userId])
+}
+
+model thread_participants {
+  id           Int               @id @default(autoincrement())
+  thread_id    Int
+  user_id      Int
+  role         String            @default("viewer")
+  joined_at    DateTime          @default(now())
+  last_seen_at DateTime?
+  is_active    Boolean           @default(false)
+  thread       workspace_threads @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+  user         users             @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([thread_id, user_id])
+  @@index([thread_id])
+  @@index([user_id])
+}
+
+model collaborative_messages {
+  id                Int                      @id @default(autoincrement())
+  thread_id         Int
+  sender_type       String
+  sender_id         Int?
+  message           String                   @db.Text
+  message_type      String                   @default("statement")
+  metadata          Json?
+  parent_message_id Int?
+  created_at        DateTime                 @default(now())
+  thread            workspace_threads        @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+  sender            users?                   @relation(fields: [sender_id], references: [id], onDelete: SetNull)
+  parent_message    collaborative_messages?  @relation("MessageReplies", fields: [parent_message_id], references: [id], onDelete: SetNull)
+  replies           collaborative_messages[] @relation("MessageReplies")
+  annotations       message_annotations[]
+
+  @@index([thread_id])
+  @@index([sender_id])
+  @@index([message_type])
+}
+
+model ai_moderation_actions {
+  id             Int               @id @default(autoincrement())
+  thread_id      Int
+  action_type    String
+  trigger_source String
+  trigger_data   Json?
+  ai_response    String?           @db.Text
+  status         String            @default("pending")
+  executed_at    DateTime?
+  created_at     DateTime          @default(now())
+  thread         workspace_threads @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+
+  @@index([thread_id])
+  @@index([status])
+}
+
+model message_annotations {
+  id                Int                     @id @default(autoincrement())
+  chat_id           Int?
+  collab_message_id Int?
+  user_id           Int
+  annotation        String                  @db.Text
+  type              String                  @default("comment")
+  created_at        DateTime                @default(now())
+  chat              workspace_chats?        @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  collab_message    collaborative_messages? @relation(fields: [collab_message_id], references: [id], onDelete: Cascade)
+  user              users                   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([chat_id])
+  @@index([collab_message_id])
+  @@index([user_id])
 }

@@ -145,6 +145,168 @@ const WorkspaceThread = {
     onRename?.(updatedThread);
     return true;
   },
+  
+  /**
+   * Make a thread shareable
+   * @param {number} threadId - Thread ID
+   * @param {number} userId - User ID (owner)
+   * @returns {Promise<string>} Share token
+   */
+  makeShareable: async function (threadId, userId) {
+    try {
+      const { v4: uuidv4 } = require("uuid");
+      const shareToken = uuidv4();
+      
+      // Update thread to be shareable
+      await prisma.workspace_threads.update({
+        where: { id: threadId },
+        data: { 
+          is_shared: true,
+          share_token: shareToken 
+        }
+      });
+      
+      // Add owner as first participant
+      const { ThreadParticipants } = require("./threadParticipants");
+      await ThreadParticipants.add({
+        threadId,
+        userId,
+        role: 'owner'
+      });
+      
+      return shareToken;
+    } catch (error) {
+      console.error("Failed to make thread shareable:", error);
+      throw error;
+    }
+  },
+  
+  /**
+   * Get a shared thread by token
+   * @param {string} token - Share token
+   * @returns {Promise<Object>} Thread or null
+   */
+  getShared: async function (token) {
+    try {
+      const thread = await prisma.workspace_threads.findFirst({
+        where: { 
+          share_token: token,
+          is_shared: true 
+        },
+        include: {
+          workspace: {
+            select: {
+              id: true,
+              name: true,
+              slug: true
+            }
+          },
+          user: {
+            select: {
+              id: true,
+              username: true
+            }
+          }
+        }
+      });
+      
+      return thread;
+    } catch (error) {
+      console.error("Failed to get shared thread:", error);
+      return null;
+    }
+  },
+  
+  /**
+   * Get all shared threads for a user
+   * @param {number} userId - User ID
+   * @returns {Promise<Array>} List of shared threads
+   */
+  getSharedForUser: async function (userId) {
+    try {
+      const { ThreadParticipants } = require("./threadParticipants");
+      const threads = await ThreadParticipants.threadsForUser(userId);
+      
+      return threads.filter(t => t.is_shared);
+    } catch (error) {
+      console.error("Failed to get shared threads:", error);
+      return [];
+    }
+  },
+
+  /**
+   * Get shared threads for a user in a specific workspace
+   * @param {number} workspaceId - Workspace ID
+   * @param {number} userId - User ID
+   * @returns {Promise<Array>} List of shared threads
+   */
+  getSharedThreadsForUser: async function (workspaceId, userId) {
+    if (!userId) return [];
+    try {
+      // Get threads where user is a participant
+      const threads = await prisma.workspace_threads.findMany({
+        where: {
+          workspace_id: workspaceId,
+          OR: [
+            { user_id: userId }, // Threads user owns
+            {
+              thread_participants: {
+                some: {
+                  user_id: userId
+                }
+              }
+            }
+          ]
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              username: true
+            }
+          }
+        }
+      });
+      
+      return threads;
+    } catch (error) {
+      console.error("Failed to get shared threads for user:", error);
+      return [];
+    }
+  },
+
+  /**
+   * Check if a user is a participant in a thread
+   * @param {number} threadId - Thread ID
+   * @param {number} userId - User ID
+   * @returns {Promise<boolean>} True if user is a participant
+   */
+  isUserParticipant: async function (threadId, userId) {
+    if (!userId || !threadId) return false;
+    try {
+      const thread = await prisma.workspace_threads.findFirst({
+        where: {
+          id: threadId,
+          OR: [
+            { user_id: userId }, // User owns the thread
+            { is_shared: true }, // Thread is publicly shared
+            {
+              thread_participants: {
+                some: {
+                  user_id: userId // User is a participant
+                }
+              }
+            }
+          ]
+        }
+      });
+      
+      return !!thread;
+    } catch (error) {
+      console.error("Failed to check participant status:", error);
+      return false;
+    }
+  }
 };
 
 module.exports = { WorkspaceThread };

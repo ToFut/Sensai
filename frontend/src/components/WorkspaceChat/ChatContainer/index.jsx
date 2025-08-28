@@ -31,6 +31,7 @@ export default function ChatContainer({ workspace, knownHistory = [] }) {
   const [socketId, setSocketId] = useState(null);
   const [websocket, setWebsocket] = useState(null);
   const { files, parseAttachments } = useContext(DndUploaderContext);
+  const [aiThinking, setAiThinking] = useState(false);
 
   // Maintain state of message from whatever is in PromptInput
   const handleMessageChange = (event) => {
@@ -301,8 +302,22 @@ export default function ChatContainer({ workspace, knownHistory = [] }) {
   return (
     <div
       style={{ height: isMobile ? "100%" : "calc(100% - 32px)" }}
-      className="transition-all duration-500 relative md:ml-[2px] md:mr-[16px] md:my-[16px] md:rounded-[16px] bg-theme-bg-secondary w-full h-full overflow-y-scroll no-scroll z-[2]"
+      className="transition-all duration-500 relative md:ml-[2px] md:mr-[16px] md:my-[16px] md:rounded-[24px] bg-white/70 backdrop-blur-xl shadow-xl shadow-purple-500/5 border border-white/50 w-full h-full overflow-y-scroll no-scroll z-[2] animate-scale-in"
     >
+      {/* AI Thinking Indicator */}
+      {loadingResponse && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50">
+          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500/90 to-ai-500/90 backdrop-blur-xl rounded-full text-white text-sm font-medium animate-bounce-in">
+            <div className="flex gap-1">
+              <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+              <div className="w-2 h-2 bg-white rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+              <div className="w-2 h-2 bg-white rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+            </div>
+            <span>AI is thinking</span>
+          </div>
+        </div>
+      )}
+      
       {isMobile && <SidebarMobileHeader />}
       <DnDFileUploaderWrapper>
         <MetricsProvider>

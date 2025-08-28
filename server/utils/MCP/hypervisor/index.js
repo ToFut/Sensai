@@ -369,7 +369,7 @@ class MCPHypervisor {
     this.mcps[name] = mcp;
     const connectionPromise = mcp.connect(transport);
     const timeoutPromise = new Promise((_, reject) => {
-      setTimeout(() => reject(new Error("Connection timeout")), 30_000); // 30 second timeout
+      setTimeout(() => reject(new Error("Connection timeout")), 120_000); // 120 second timeout for connection
     });
     await Promise.race([connectionPromise, timeoutPromise]);
     return true;

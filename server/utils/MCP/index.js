@@ -60,10 +60,17 @@ class MCPCompatibilityLayer extends MCPHypervisor {
                     aibitat.introspect(
                       `Executing MCP server: ${name} with ${JSON.stringify(args, null, 2)}`
                     );
-                    const result = await mcp.callTool({
-                      name: tool.name,
-                      arguments: args,
-                    });
+                    const result = await mcp.callTool(
+                      {
+                        name: tool.name,
+                        arguments: args,
+                      },
+                      undefined, // resultSchema - use default
+                      {
+                        timeout: 300000, // 5 minutes timeout instead of 60 seconds
+                        maxTotalTimeout: 600000, // 10 minutes max total timeout
+                      }
+                    );
                     aibitat.handlerProps.log(
                       `MCP server: ${name}:${tool.name} completed successfully`,
                       result

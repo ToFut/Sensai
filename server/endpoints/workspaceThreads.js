@@ -69,10 +69,26 @@ function workspaceThreadEndpoints(app) {
       try {
         const user = await userFromSession(request, response);
         const workspace = response.locals.workspace;
-        const threads = await WorkspaceThread.where({
+        
+        // Get user's own threads
+        const ownThreads = await WorkspaceThread.where({
           workspace_id: workspace.id,
           user_id: user?.id || null,
         });
+        
+        // Get shared threads where user is a participant
+        const sharedThreads = await WorkspaceThread.getSharedThreadsForUser(
+          workspace.id,
+          user?.id
+        );
+        
+        // Combine and deduplicate
+        const threadMap = new Map();
+        [...ownThreads, ...sharedThreads].forEach(thread => {
+          threadMap.set(thread.id, thread);
+        });
+        const threads = Array.from(threadMap.values());
+        
         response.status(200).json({ threads });
       } catch (e) {
         console.error(e.message, e);
@@ -135,14 +151,26 @@ function workspaceThreadEndpoints(app) {
         const user = await userFromSession(request, response);
         const workspace = response.locals.workspace;
         const thread = response.locals.thread;
+        
+        // Check if thread is shared or if user is a participant
+        const isSharedThread = thread.is_shared || 
+          await WorkspaceThread.isUserParticipant(thread.id, user?.id);
+        
+        // For shared threads, show all messages. For personal threads, show only user's messages
+        const whereClause = {
+          workspaceId: workspace.id,
+          thread_id: thread.id,
+          api_session_id: null, // Do not include API session chats.
+          include: true,
+        };
+        
+        // Only filter by user if it's not a shared thread
+        if (!isSharedThread) {
+          whereClause.user_id = user?.id || null;
+        }
+        
         const history = await WorkspaceChats.where(
-          {
-            workspaceId: workspace.id,
-            user_id: user?.id || null,
-            thread_id: thread.id,
-            api_session_id: null, // Do not include API session chats.
-            include: true,
-          },
+          whereClause,
           null,
           { id: "asc" }
         );
@@ -171,6 +199,91 @@ function workspaceThreadEndpoints(app) {
           data
         );
         response.status(200).json({ thread, message });
+      } catch (e) {
+        console.error(e.message, e);
+        response.sendStatus(500).end();
+      }
+    }
+  );
+
+  app.post(
+    "/workspace/:slug/thread/:threadSlug/share",
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.all]),
+      validWorkspaceAndThreadSlug,
+    ],
+    async (request, response) => {
+      try {
+        const user = await userFromSession(request, response);
+        const thread = response.locals.thread;
+        
+        // Only thread owner can share
+        if (thread.user_id !== user?.id) {
+          return response.status(403).json({ 
+            error: "Only the thread owner can share this thread" 
+          });
+        }
+        
+        // Make thread shareable
+        const { thread: updatedThread } = await WorkspaceThread.makeShareable(thread.id);
+        
+        response.status(200).json({ 
+          thread: updatedThread,
+          shareUrl: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/workspace/${response.locals.workspace.slug}/t/${updatedThread.share_token}`
+        });
+      } catch (e) {
+        console.error(e.message, e);
+        response.sendStatus(500).end();
+      }
+    }
+  );
+
+  app.post(
+    "/workspace/:slug/thread/:threadSlug/invite",
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.all]),
+      validWorkspaceAndThreadSlug,
+    ],
+    async (request, response) => {
+      try {
+        const user = await userFromSession(request, response);
+        const thread = response.locals.thread;
+        const { userIds = [], role = 'contributor' } = reqBody(request);
+        
+        // Only thread owner or shared thread participants can invite
+        const canInvite = thread.user_id === user?.id || 
+          await WorkspaceThread.isUserParticipant(thread.id, user?.id);
+        
+        if (!canInvite) {
+          return response.status(403).json({ 
+            error: "You don't have permission to invite users to this thread" 
+          });
+        }
+        
+        // Add participants
+        const { ThreadParticipants } = require("../models/threadParticipants");
+        const results = [];
+        
+        for (const userId of userIds) {
+          const result = await ThreadParticipants.add({
+            threadId: thread.id,
+            userId: userId,
+            role: role
+          });
+          results.push(result);
+        }
+        
+        // Make thread shared if not already
+        if (!thread.is_shared) {
+          await WorkspaceThread.makeShareable(thread.id);
+        }
+        
+        response.status(200).json({ 
+          participants: results.map(r => r.participant).filter(Boolean),
+          errors: results.map(r => r.error).filter(Boolean)
+        });
       } catch (e) {
         console.error(e.message, e);
         response.sendStatus(500).end();

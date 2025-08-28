@@ -7,14 +7,14 @@
 }
 
 :root {
-  /* Default theme */
-  --theme-loader: #ffffff;
-  --theme-bg-primary: #0e0f0f;
-  --theme-bg-secondary: #1b1b1e;
-  --theme-bg-sidebar: #0e0f0f;
-  --theme-bg-container: #0e0f0f;
-  --theme-bg-chat: #1b1b1e;
-  --theme-bg-chat-input: #27282a;
+  /* Discord Dark Theme */
+  --theme-loader: #5865F2;
+  --theme-bg-primary: #36393f;
+  --theme-bg-secondary: #2f3136;
+  --theme-bg-sidebar: #202225;
+  --theme-bg-container: #202225;
+  --theme-bg-chat: #36393f;
+  --theme-bg-chat-input: #40444b;
   --theme-text-primary: #ffffff;
   --theme-text-secondary: rgba(255, 255, 255, 0.6);
   --theme-placeholder: #57585a;
@@ -44,10 +44,10 @@
   --theme-settings-input-text: #ffffff;
   --theme-modal-border: #3f3f42;
 
-  --theme-button-primary: #46c8ff;
-  --theme-button-primary-hover: #434343;
+  --theme-button-primary: #5865F2;
+  --theme-button-primary-hover: #4752C4;
 
-  --theme-button-cta: #7cd4fd;
+  --theme-button-cta: #5865F2;
 
   --theme-file-row-even: #0e0f0f;
   --theme-file-row-odd: #1b1b1e;
@@ -205,6 +205,54 @@
   --theme-button-disable-hover-bg: #fef7e6;
   --theme-button-delete-hover-text: #b42318;
   --theme-button-delete-hover-bg: #fee4e2;
+}
+
+[data-theme="discord"] {
+  --theme-loader: #5865F2;
+  --theme-bg-primary: #2f3136;
+  --theme-bg-secondary: #36393f;
+  --theme-bg-sidebar: #2f3136;
+  --theme-bg-container: #36393f;
+  --theme-bg-chat: #36393f;
+  --theme-bg-chat-input: #40444b;
+  --theme-text-primary: #dcddde;
+  --theme-text-secondary: #96989d;
+  --theme-placeholder: #72767d;
+  --theme-sidebar-item-default: rgba(255, 255, 255, 0.05);
+  --theme-sidebar-item-selected: #5865F2;
+  --theme-sidebar-item-hover: #32353b;
+  --theme-sidebar-subitem-default: transparent;
+  --theme-sidebar-subitem-selected: rgba(88, 101, 242, 0.1);
+  --theme-sidebar-thread-selected: rgba(88, 101, 242, 0.1);
+  --theme-popup-menu-bg: #18191c;
+  
+  --theme-sidebar-subitem-hover: rgba(255, 255, 255, 0.02);
+  --theme-sidebar-border: rgba(255, 255, 255, 0.06);
+  --theme-sidebar-item-workspace-active: #ffffff;
+  --theme-sidebar-item-workspace-inactive: #96989d;
+  
+  --theme-sidebar-footer-icon: rgba(255, 255, 255, 0.1);
+  --theme-sidebar-footer-icon-fill: #96989d;
+  --theme-sidebar-footer-icon-hover: #5865F2;
+  
+  --theme-chat-input-border: #202225;
+  --theme-action-menu-bg: #2f3136;
+  --theme-action-menu-item-hover: rgba(88, 101, 242, 0.1);
+  --theme-settings-input-bg: #202225;
+  --theme-settings-input-placeholder: #72767d;
+  --theme-settings-input-active: #5865F2;
+  --theme-settings-input-text: #dcddde;
+  --theme-modal-border: #202225;
+  
+  --theme-button-primary: #5865F2;
+  --theme-button-primary-hover: #4752C4;
+  --theme-button-cta: #3ba55d;
+  
+  --theme-file-row-even: #2f3136;
+  --theme-file-row-odd: #36393f;
+  --theme-file-row-selected-even: rgba(88, 101, 242, 0.2);
+  --theme-file-row-selected-odd: rgba(88, 101, 242, 0.15);
+  --theme-file-picker-hover: rgba(88, 101, 242, 0.1);
 }
 
 [data-theme="light"] .text-white {

@@ -257,12 +257,13 @@ export default function PromptInput({
       />
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-y-1 rounded-t-lg md:w-3/4 w-full mx-auto max-w-xl items-center"
+        className="flex flex-col gap-y-1 md:w-full w-full mx-auto items-center px-4 pb-6"
       >
-        <div className="flex items-center rounded-lg md:mb-4 md:w-full">
-          <div className="w-[95vw] md:w-[635px] bg-theme-bg-chat-input light:bg-white light:border-solid light:border-[1px] light:border-theme-chat-input-border shadow-sm rounded-2xl flex flex-col px-2 overflow-hidden">
+        <div className="flex items-center w-full">
+          <div className="w-full bg-theme-bg-chat-input rounded-lg flex flex-col overflow-hidden transition-all duration-200 hover:shadow-lg">
             <AttachmentManager attachments={attachments} />
-            <div className="flex items-center border-b border-theme-chat-input-border mx-3">
+            <div className="flex items-center px-4">
+              <AttachItem />
               <textarea
                 id={PROMPT_INPUT_ID}
                 ref={textareaRef}
@@ -280,8 +281,8 @@ export default function PromptInput({
                 }}
                 value={promptInput}
                 spellCheck={Appearance.get("enableSpellCheck")}
-                className={`border-none cursor-text max-h-[50vh] md:max-h-[350px] md:min-h-[40px] mx-2 md:mx-0 pt-[12px] w-full leading-5 md:text-md text-white bg-transparent placeholder:text-white/60 light:placeholder:text-theme-text-primary resize-none active:outline-none focus:outline-none flex-grow ${textSizeClass}`}
-                placeholder={t("chat_window.send_message")}
+                className={`border-none cursor-text max-h-[50vh] md:max-h-[350px] md:min-h-[45px] mx-3 py-3 w-full leading-6 md:text-md text-theme-text-primary bg-transparent placeholder:text-theme-text-secondary/70 resize-none active:outline-none focus:outline-none flex-grow ${textSizeClass}`}
+                placeholder={`Message ${window.location.pathname.split('/').pop() || 'workspace'}...`}
               />
               {isStreaming ? (
                 <StopGenerationButton />
@@ -315,10 +316,7 @@ export default function PromptInput({
                   />
                 </>
               )}
-            </div>
-            <div className="flex justify-between py-3.5 mx-3 mb-1">
-              <div className="flex gap-x-2">
-                <AttachItem />
+              <div className="flex gap-x-2 items-center">
                 <SlashCommandsButton
                   showing={showSlashCommand}
                   setShowSlashCommand={setShowSlashCommand}
@@ -327,10 +325,6 @@ export default function PromptInput({
                   showing={showAgents}
                   setShowAgents={setShowAgents}
                 />
-                <TextSizeButton />
-                <LLMSelectorAction />
-              </div>
-              <div className="flex gap-x-2">
                 <SpeechToText sendCommand={sendCommand} />
               </div>
             </div>

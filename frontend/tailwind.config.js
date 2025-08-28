@@ -21,31 +21,101 @@ export default {
         "360": "360deg"
       },
       colors: {
-        "black-900": "#141414",
-        accent: "#3D4147",
-        "sidebar-button": "#31353A",
-        sidebar: "#25272C",
-        "historical-msg-system": "rgba(255, 255, 255, 0.05);",
-        "historical-msg-user": "#2C2F35",
-        outline: "#4E5153",
-        "primary-button": "var(--theme-button-primary)",
-        "cta-button": "var(--theme-button-cta)",
-        secondary: "#2C2F36",
-        "dark-input": "#18181B",
-        "mobile-onboarding": "#2C2F35",
-        "dark-highlight": "#1C1E21",
-        "dark-text": "#222628",
-        description: "#D2D5DB",
+        // Discord Color System
+        discord: {
+          dark: "#202225",      // Main background
+          darker: "#2f3136",    // Chat background
+          darkest: "#36393f",   // Sidebar
+          light: "#40444b",     // Input background
+          hover: "rgba(79,84,92,0.32)",     // Hover state
+          text: "#dcddde",      // Primary text
+          muted: "#96989d",     // Muted text
+          channelDefault: "#96989d", // Channel text
+          interactiveHover: "#dcddde", // Interactive hover
+          accent: "#5865F2",    // Discord Blurple
+          green: "#3ba55d",     // Online status
+          yellow: "#faa81a",    // Idle status
+          red: "#ed4245",       // DND/Error
+          purple: "#5865F2",    // Main brand
+          nitro: "#ff73fa",     // Nitro pink
+          boost: "#f47fff",     // Boost gradient
+        },
+        
+        // Keep primary for components
+        primary: {
+          50: "#eef2ff",
+          100: "#e0e7ff",
+          200: "#c7d2fe",
+          300: "#a5b4fc",
+          400: "#818cf8",
+          500: "#5865F2",  // Discord Blurple
+          600: "#4c1d95",
+          700: "#3730a3",
+          800: "#312e81",
+          900: "#1e1b4b"
+        },
+        
+        // AI colors with Discord twist
+        ai: {
+          50: "#f5f3ff",
+          100: "#ede9fe",
+          200: "#ddd6fe",
+          300: "#c4b5fd",
+          400: "#a78bfa",
+          500: "#8b5cf6",
+          600: "#7c3aed",
+          700: "#6d28d9",
+          800: "#5b21b6",
+          900: "#4c1d95"
+        },
+        
+        // Discord grays
+        gray: {
+          50: "#99aab5",
+          100: "#96989d",
+          200: "#72767d",
+          300: "#5c6067",
+          400: "#4f545c",
+          500: "#40444b",
+          600: "#36393f",
+          700: "#2f3136",
+          800: "#292b2f",
+          900: "#202225",
+          950: "#18191c"
+        },
+        
+        // Semantic colors
+        success: "#10B981",
+        warning: "#F59E0B",
+        error: "#EF4444",
+        info: "#3B82F6",
+        
+        // Legacy support (will phase out)
+        "black-900": "#030712",
+        accent: "#8B5CF6",
+        "sidebar-button": "#F5F3FF",
+        sidebar: "#FFFFFF",
+        "historical-msg-system": "rgba(139, 92, 246, 0.05)",
+        "historical-msg-user": "#F5F3FF",
+        outline: "#E8EBED",
+        "primary-button": "#8B5CF6",
+        "cta-button": "#7C3AED",
+        secondary: "#F6F8FA",
+        "dark-input": "#FAFBFC",
+        "mobile-onboarding": "#FFFFFF",
+        "dark-highlight": "#F5F3FF",
+        "dark-text": "#111827",
+        description: "#6B7280",
         "x-button": "#9CA3AF",
-        royalblue: "#065986",
-        purple: "#4A1FB8",
-        magenta: "#9E165F",
-        danger: "#F04438",
-        error: "#B42318",
-        warn: "#854708",
-        success: "#05603A",
-        darker: "#F4F4F4",
-        teal: "#0BA5EC",
+        royalblue: "#3B82F6",
+        purple: "#8B5CF6",
+        magenta: "#EC4899",
+        danger: "#EF4444",
+        error: "#DC2626",
+        warn: "#F59E0B",
+        success: "#10B981",
+        darker: "#F6F8FA",
+        teal: "#06B6D4",
 
         // Generic theme colors
         theme: {
@@ -200,7 +270,15 @@ export default {
         "pulse-glow": "pulse-glow 1.5s infinite",
         'fade-in': 'fade-in 0.3s ease-out',
         'slide-up': 'slide-up 0.4s ease-out forwards',
-        'bounce-subtle': 'bounce-subtle 2s ease-in-out infinite'
+        'bounce-subtle': 'bounce-subtle 2s ease-in-out infinite',
+        'float': 'float 3s ease-in-out infinite',
+        'glow': 'glow 2s ease-in-out infinite',
+        'shimmer': 'shimmer 2s ease-in-out infinite',
+        'scale-in': 'scale-in 0.2s ease-out',
+        'slide-in-right': 'slide-in-right 0.3s ease-out',
+        'slide-in-left': 'slide-in-left 0.3s ease-out',
+        'bounce-in': 'bounce-in 0.5s ease-out',
+        'gradient-flow': 'gradient-flow 3s ease-in-out infinite'
       },
       keyframes: {
         sweep: {
@@ -246,6 +324,40 @@ export default {
         'bounce-subtle': {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-2px)' }
+        },
+        'float': {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-10px)' }
+        },
+        'glow': {
+          '0%, 100%': { opacity: '1', filter: 'brightness(1)' },
+          '50%': { opacity: '0.8', filter: 'brightness(1.2)' }
+        },
+        'shimmer': {
+          '0%': { backgroundPosition: '-1000px 0' },
+          '100%': { backgroundPosition: '1000px 0' }
+        },
+        'scale-in': {
+          '0%': { transform: 'scale(0.9)', opacity: '0' },
+          '100%': { transform: 'scale(1)', opacity: '1' }
+        },
+        'slide-in-right': {
+          '0%': { transform: 'translateX(20px)', opacity: '0' },
+          '100%': { transform: 'translateX(0)', opacity: '1' }
+        },
+        'slide-in-left': {
+          '0%': { transform: 'translateX(-20px)', opacity: '0' },
+          '100%': { transform: 'translateX(0)', opacity: '1' }
+        },
+        'bounce-in': {
+          '0%': { transform: 'scale(0.3)', opacity: '0' },
+          '50%': { transform: 'scale(1.05)' },
+          '70%': { transform: 'scale(0.9)' },
+          '100%': { transform: 'scale(1)', opacity: '1' }
+        },
+        'gradient-flow': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' }
         }
       }
     }

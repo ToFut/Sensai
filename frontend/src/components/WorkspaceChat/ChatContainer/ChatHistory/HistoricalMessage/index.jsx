@@ -85,21 +85,23 @@ const HistoricalMessage = ({
       onAnimationEnd={onEndAnimation}
       className={`${
         isDeleted ? "animate-remove" : ""
-      } flex justify-center items-end w-full group bg-theme-bg-chat`}
+      } flex w-full group hover:bg-black/5 transition-colors duration-200`}
     >
-      <div className="py-8 px-4 w-full flex gap-x-5 md:max-w-[80%] flex-col">
-        <div className={`flex gap-x-5 ${alignmentCls}`}>
-          <div className="flex flex-col items-center">
-            <ProfileImage role={role} workspace={workspace} />
-            <div className="mt-1 -mb-10">
-              {role === "assistant" && (
+      <div className="py-4 px-6 w-full flex gap-x-4 max-w-full">
+        <div className={`flex gap-x-4 w-full ${alignmentCls}`}>
+          <div className="flex-shrink-0">
+            <div className="w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-primary-500 to-ai-500 flex items-center justify-center shadow-md">
+              <ProfileImage role={role} workspace={workspace} />
+            </div>
+            {role === "assistant" && (
+              <div className="mt-2 flex justify-center">
                 <TTSMessage
                   slug={workspace?.slug}
                   chatId={chatId}
                   message={message}
                 />
-              )}
-            </div>
+              </div>
+            )}
           </div>
           {isEditing ? (
             <EditMessageForm
@@ -111,33 +113,43 @@ const HistoricalMessage = ({
               saveChanges={saveEditedMessage}
             />
           ) : (
-            <div className="break-words">
-              <RenderChatContent
-                role={role}
-                message={message}
-                expanded={isLastMessage}
-              />
-              {isRefusalMessage && (
-                <Link
-                  data-tooltip-id="query-refusal-info"
-                  data-tooltip-content={`${t("chat.refusal.tooltip-description")}`}
-                  className="!no-underline group !flex w-fit"
-                  to={paths.chatModes()}
-                  target="_blank"
-                >
-                  <div className="flex flex-row items-center gap-x-1 group-hover:opacity-100 opacity-60 w-fit">
-                    <Info className="text-theme-text-secondary" />
-                    <p className="!m-0 !p-0 text-theme-text-secondary !no-underline text-xs cursor-pointer">
-                      {t("chat.refusal.tooltip-title")}
-                    </p>
-                  </div>
-                </Link>
-              )}
-              <ChatAttachments attachments={attachments} />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-baseline gap-x-2 mb-1">
+                <span className="font-semibold text-theme-text-primary">
+                  {role === "assistant" ? workspace?.name || "AI Assistant" : "You"}
+                </span>
+                <span className="text-xs text-theme-text-secondary opacity-60">
+                  {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+              <div className="text-theme-text-primary leading-relaxed">
+                <RenderChatContent
+                  role={role}
+                  message={message}
+                  expanded={isLastMessage}
+                />
+                {isRefusalMessage && (
+                  <Link
+                    data-tooltip-id="query-refusal-info"
+                    data-tooltip-content={`${t("chat.refusal.tooltip-description")}`}
+                    className="!no-underline group !flex w-fit mt-2"
+                    to={paths.chatModes()}
+                    target="_blank"
+                  >
+                    <div className="flex flex-row items-center gap-x-1 group-hover:opacity-100 opacity-60 w-fit">
+                      <Info className="text-theme-text-secondary" />
+                      <p className="!m-0 !p-0 text-theme-text-secondary !no-underline text-xs cursor-pointer">
+                        {t("chat.refusal.tooltip-title")}
+                      </p>
+                    </div>
+                  </Link>
+                )}
+                <ChatAttachments attachments={attachments} />
+              </div>
             </div>
           )}
         </div>
-        <div className="flex gap-x-5 ml-14">
+        <div className="flex gap-x-4 ml-14 mt-2">
           <Actions
             message={message}
             feedbackScore={feedbackScore}
